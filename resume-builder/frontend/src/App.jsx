@@ -14,21 +14,25 @@ import "./App.css";
 function getInitialRoute() {
   const path = window.location.pathname;
   const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const token = params.get("token") || "";
+  const googleToken = hashParams.get("google_token") || "";
+  const googleError = params.get("google_error") || "";
 
   if (path === "/verify-email") {
-    return { page: "verify-email", token };
+    return { page: "verify-email", token, googleToken: "", googleError: "" };
   }
   if (path === "/reset-password") {
-    return { page: "reset-password", token };
+    return { page: "reset-password", token, googleToken: "", googleError: "" };
   }
-  return { page: "login", token: "" };
+  return { page: "login", token: "", googleToken, googleError };
 }
 
 function App() {
   const initialRoute = getInitialRoute();
   const [page, setPage] = useState(initialRoute.page);
   const [urlToken, setUrlToken] = useState(initialRoute.token);
+  const [loginError, setLoginError] = useState(initialRoute.googleError);
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState("skill-gap");
   const [checkingAuth, setCheckingAuth] = useState(
@@ -39,6 +43,7 @@ function App() {
   function goToLogin() {
     window.history.replaceState({}, "", "/");
     setUrlToken("");
+    setLoginError("");
     setPage("login");
   }
 
@@ -69,6 +74,12 @@ function App() {
   useEffect(() => {
     if (page === "verify-email" || page === "reset-password") {
       return;
+    }
+    if (initialRoute.googleToken) {
+      localStorage.setItem("token", initialRoute.googleToken);
+      window.history.replaceState({}, "", "/");
+    } else if (initialRoute.googleError) {
+      window.history.replaceState({}, "", "/");
     }
     fetchCurrentUser();
   }, []);
@@ -157,9 +168,16 @@ function App() {
 
   return (
     <Login
-      onSwitch={() => setPage("register")}
-      onForgotPassword={() => setPage("forgot-password")}
+      onSwitch={() => {
+        setLoginError("");
+        setPage("register");
+      }}
+      onForgotPassword={() => {
+        setLoginError("");
+        setPage("forgot-password");
+      }}
       onLoginSuccess={fetchCurrentUser}
+      initialError={loginError}
     />
   );
 }

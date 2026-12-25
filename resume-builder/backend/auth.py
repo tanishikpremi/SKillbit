@@ -1,12 +1,17 @@
 
 from datetime import datetime, timedelta, timezone
 import hashlib
+import json
 import os
 import secrets
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote, urlencode
+from urllib.request import Request, urlopen
 
 import jwt
 from pwdlib import PasswordHash
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi.responses import RedirectResponse
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
@@ -488,3 +493,175 @@ def get_me(current_user: User = Depends(get_current_user)):
         "full_name": current_user.full_name,
         "email": current_user.email
     }
+
+
+@router.get("/google")
+def google_login():
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    redirect_uri = os.getenv(
+        "GOOGLE_REDIRECT_URI",
+        "http://127.0.0.1:8000/auth/google/callback",
+    ).strip()
+
+    if (
+        not client_id
+        or not client_secret
+        or client_id.lower().startswith("your_")
+        or client_secret.lower().startswith("your_")
+    ):
+        error_text = quote(
+            "Google sign-in is not configured yet. Add GOOGLE_CLIENT_ID and "
+            "GOOGLE_CLIENT_SECRET to resume-builder/backend/.env."
+        )
+        return RedirectResponse(url=f"{frontend_url}/?google_error={error_text}")
+
+    # Short-lived signed state token protects the callback from CSRF without extra DB storage
+    state_token = jwt.encode(
+        {
+            "purpose": "google_oauth",
+            "nonce": secrets.token_urlsafe(16),
+            "exp": datetime.now(timezone.utc) + timedelta(minutes=10),
+        },
+        SECRET_KEY,
+        algorithm=ALGORITHM,
+    )
+
+    params = urlencode(
+        {
+            "client_id": client_id,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state_token,
+            "access_type": "online",
+            "prompt": "select_account",
+        }
+    )
+    return RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@router.get("/google/callback")
+def google_callback(
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    db: Session = Depends(get_db),
+):
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173").rstrip("/")
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
+    redirect_uri = os.getenv(
+        "GOOGLE_REDIRECT_URI",
+        "http://127.0.0.1:8000/auth/google/callback",
+    ).strip()
+
+    if error:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Google sign-in was cancelled.')}"
+        )
+
+    if not code or not state:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Missing Google authorization details.')}"
+        )
+
+    try:
+        state_payload = jwt.decode(state, SECRET_KEY, algorithms=[ALGORITHM])
+        if state_payload.get("purpose") != "google_oauth":
+            raise jwt.InvalidTokenError("Unexpected state purpose")
+    except jwt.InvalidTokenError:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Google sign-in session expired. Please try again.')}"
+        )
+
+    if not client_id or not client_secret:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Google OAuth credentials are missing from .env.')}"
+        )
+
+    # Exchange authorization code for tokens from Google
+    token_body = urlencode(
+        {
+            "code": code,
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        }
+    ).encode("utf-8")
+    token_request = Request(
+        "https://oauth2.googleapis.com/token",
+        data=token_body,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+
+    try:
+        with urlopen(token_request, timeout=15) as token_response:
+            token_data = json.loads(token_response.read().decode("utf-8"))
+    except (HTTPError, URLError, ValueError):
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Could not verify your Google sign-in token.')}"
+        )
+
+    id_token = token_data.get("id_token")
+    if not id_token:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Google did not return an ID token.')}"
+        )
+
+    # Validate the ID token with Google and read verified profile claims
+    token_info_url = f"https://oauth2.googleapis.com/tokeninfo?{urlencode({'id_token': id_token})}"
+    try:
+        with urlopen(token_info_url, timeout=15) as info_response:
+            claims = json.loads(info_response.read().decode("utf-8"))
+    except (HTTPError, URLError, ValueError):
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Google token validation failed.')}"
+        )
+
+    issuer = claims.get("iss")
+    if claims.get("aud") != client_id or issuer not in {"https://accounts.google.com", "accounts.google.com"}:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Invalid Google account token.')}"
+        )
+
+    email_verified = claims.get("email_verified")
+    email = str(claims.get("email") or "").strip().lower()
+    if not email or email_verified not in {True, "true", "True"}:
+        return RedirectResponse(
+            url=f"{frontend_url}/?google_error={quote('Your Google email address is not verified.')}"
+        )
+
+    full_name = str(claims.get("name") or "").strip()
+    if not full_name:
+        full_name = email.split("@", 1)[0]
+
+    user = db.query(User).filter(User.email == email).first()
+    if user is None:
+        user = User(
+            full_name=full_name,
+            email=email,
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+            is_active=True,
+            is_verified=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    else:
+        if not user.is_active:
+            return RedirectResponse(
+                url=f"{frontend_url}/?google_error={quote('Account is inactive.')}"
+            )
+        if not user.is_verified:
+            user.is_verified = True
+            user.verification_token = None
+            user.verification_token_expires_at = None
+            db.commit()
+
+    access_token = create_access_token(data={"sub": str(user.id)})
+    # Return the JWT in the URL fragment so browsers don't send it in server logs or Referer headers
+    return RedirectResponse(url=f"{frontend_url}/#google_token={quote(access_token)}")

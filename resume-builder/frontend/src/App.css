@@ -527,6 +527,44 @@
   font-weight: 600;
 }
 
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.auth-card .auth-google-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+  margin-bottom: 14px;
+  background-color: #ffffff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+}
+
+.auth-card .auth-google-btn:hover:not(:disabled) {
+  background-color: #f3f4f6;
+}
+
+.auth-card .auth-google-btn span {
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
 /* Responsive */
 @media (max-width: 720px) {
   .navbar {
