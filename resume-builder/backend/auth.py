@@ -14,6 +14,7 @@ from pydantic import BaseModel, EmailStr
 from database import SessionLocal
 from models import PendingRegistration, User
 from email_service import (
+    is_smtp_configured,
     send_otp_email,
     send_reset_password_email,
     send_verification_email,
@@ -111,6 +112,13 @@ def register(
     db: Session = Depends(get_db),
 ):
     normalized_email = user_data.email.strip().lower()
+    full_name = user_data.full_name.strip()
+
+    if not full_name:
+        raise HTTPException(
+            status_code=400,
+            detail="Full name is required"
+        )
 
     existing_user = db.query(User).filter(User.email == normalized_email).first()
     if existing_user:
@@ -144,7 +152,7 @@ def register(
     otp = f"{secrets.randbelow(900000) + 100000}"
 
     if pending:
-        pending.full_name = user_data.full_name.strip()
+        pending.full_name = full_name
         pending.password_hash = hash_password(user_data.password)
         pending.otp_hash = hash_token(otp)
         pending.attempts = 0
@@ -153,7 +161,7 @@ def register(
     else:
         pending = PendingRegistration(
             email=normalized_email,
-            full_name=user_data.full_name.strip(),
+            full_name=full_name,
             password_hash=hash_password(user_data.password),
             otp_hash=hash_token(otp),
             attempts=0,
@@ -166,9 +174,18 @@ def register(
 
     background_tasks.add_task(send_otp_email, normalized_email, otp)
 
+    if is_smtp_configured():
+        message = "OTP sent to your email. Please enter it to complete registration."
+    else:
+        message = (
+            "SMTP is not configured, so the 6-digit OTP was printed to the backend "
+            "server console. Enter it below to complete registration."
+        )
+
     return {
-        "message": "OTP sent to your email. Please enter it to complete registration.",
+        "message": message,
         "email": normalized_email,
+        "email_mode": "smtp" if is_smtp_configured() else "console",
     }
 
 
@@ -276,7 +293,18 @@ def resend_otp(
 
     background_tasks.add_task(send_otp_email, normalized_email, otp)
 
-    return {"message": "A new OTP has been sent to your email."}
+    if is_smtp_configured():
+        message = "A new OTP has been sent to your email."
+    else:
+        message = (
+            "SMTP is not configured, so the new 6-digit OTP was printed to the backend "
+            "server console."
+        )
+
+    return {
+        "message": message,
+        "email_mode": "smtp" if is_smtp_configured() else "console",
+    }
 
 
 @router.get("/verify-email")

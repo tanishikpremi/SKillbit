@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 
 function VerifyEmail({ token, onBackToLogin }) {
   const [status, setStatus] = useState("verifying"); // "verifying" | "success" | "error"
@@ -23,11 +23,8 @@ function VerifyEmail({ token, onBackToLogin }) {
         setStatus("success");
         setMessage(res.data.message);
       } catch (err) {
-        const detail = err.response?.data?.detail;
         setStatus("error");
-        setMessage(
-          typeof detail === "string" ? detail : "Email verification failed."
-        );
+        setMessage(getApiErrorMessage(err, "Email verification failed."));
       }
     }
 

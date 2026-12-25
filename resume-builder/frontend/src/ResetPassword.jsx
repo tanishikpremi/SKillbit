@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 
 function ResetPassword({ token, onBackToLogin }) {
   const [newPassword, setNewPassword] = useState("");
@@ -34,10 +34,7 @@ function ResetPassword({ token, onBackToLogin }) {
       setNewPassword("");
       setConfirmPassword("");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string" ? detail : "Could not reset password."
-      );
+      setError(getApiErrorMessage(err, "Could not reset password."));
     } finally {
       setLoading(false);
     }
@@ -50,7 +47,7 @@ function ResetPassword({ token, onBackToLogin }) {
         <p>Choose a new password for your account</p>
 
         {error && <p className="auth-error">{error}</p>}
-        {message && <p>{message}</p>}
+        {message && <p className="status-msg">{message}</p>}
 
         {!message && (
           <>

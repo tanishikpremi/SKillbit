@@ -80,6 +80,11 @@
   padding: 32px 20px 64px;
 }
 
+.page-container-wide {
+  max-width: 1220px;
+  padding-top: 18px;
+}
+
 .page-header {
   margin-bottom: 24px;
 }
@@ -280,6 +285,28 @@
   border: 1px dashed var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.profile-bullet-list {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* Messages */
@@ -530,5 +557,551 @@
   .list-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Word-like Resume Studio */
+.resume-studio-loading {
+  text-align: center;
+  padding: 64px 20px;
+  color: var(--muted);
+}
+
+.resume-studio {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.resume-editor-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.resume-topbar-left,
+.resume-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.resume-title-input {
+  width: 210px;
+  padding: 7px 10px;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.resume-compact-select {
+  max-width: 190px;
+  padding: 7px 8px;
+  font-size: 13px;
+  color: var(--text);
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.resume-bar-btn {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resume-bar-btn:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.resume-bar-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.resume-bar-btn-danger {
+  color: var(--danger);
+  border-color: rgba(255, 122, 112, 0.35);
+}
+
+.resume-bar-btn-danger:hover:not(:disabled) {
+  background-color: rgba(255, 122, 112, 0.12);
+  border-color: var(--danger);
+}
+
+.resume-export-btn {
+  padding: 7px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background-color: var(--accent);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resume-export-btn:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.resume-export-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.resume-save-status {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.resume-toast {
+  margin-bottom: 0;
+}
+
+/* Sticky Word Formatting Toolbar */
+.resume-toolbar {
+  position: sticky;
+  top: 63px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.tb-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+}
+
+.tb-sep {
+  width: 1px;
+  height: 22px;
+  background-color: var(--border);
+  margin: 0 2px;
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.tb-btn:hover {
+  background-color: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.tb-btn-active {
+  background-color: rgba(213, 255, 64, 0.16);
+  color: var(--accent);
+  border-color: rgba(213, 255, 64, 0.45);
+}
+
+.tb-btn-text {
+  font-family: Georgia, serif;
+  font-size: 14px;
+}
+
+.tb-btn-sm {
+  min-width: 24px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tb-btn-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  border-color: var(--border);
+  background-color: var(--surface-alt);
+  padding: 0 9px;
+}
+
+.tb-btn-chip:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.tb-btn-accent {
+  color: var(--accent);
+  border-color: rgba(213, 255, 64, 0.4);
+  background-color: rgba(213, 255, 64, 0.08);
+}
+
+.tb-btn-accent:hover {
+  background-color: rgba(213, 255, 64, 0.16);
+  border-color: var(--accent);
+}
+
+.tb-select {
+  height: 30px;
+  padding: 0 7px;
+  font-size: 12px;
+  color: var(--text);
+  background-color: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tb-select-font {
+  width: 126px;
+}
+
+.tb-select-size {
+  width: 52px;
+  text-align: center;
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+}
+
+.tb-select-compact {
+  max-width: 145px;
+}
+
+.tb-size-stepper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.tb-size-stepper .tb-btn:first-child {
+  border: 1px solid var(--border);
+  border-radius: 6px 0 0 6px;
+  background-color: var(--surface-alt);
+}
+
+.tb-size-stepper .tb-btn:last-child {
+  border: 1px solid var(--border);
+  border-radius: 0 6px 6px 0;
+  background-color: var(--surface-alt);
+}
+
+.tb-color-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tb-color-picker:hover {
+  background-color: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.tb-color-picker input[type="color"],
+.tb-color-overlay-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tb-color-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text);
+  gap: 2px;
+}
+
+.tb-color-bar {
+  width: 16px;
+  height: 3px;
+  border-radius: 1px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.tb-clear-x {
+  font-size: 10px;
+  font-family: system-ui, sans-serif;
+  vertical-align: sub;
+  color: var(--danger);
+}
+
+.tb-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.tb-swatch {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+}
+
+.tb-swatch:hover {
+  transform: scale(1.12);
+}
+
+/* Paper desk & sheets */
+.resume-canvas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 16px 40px;
+  background-color: #131512;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.resume-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.resume-page-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+.resume-overflow-pill {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warn);
+  background-color: rgba(230, 201, 122, 0.14);
+  border: 1px solid rgba(230, 201, 122, 0.35);
+}
+
+.resume-page-remove {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid rgba(255, 122, 112, 0.3);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.resume-page-remove:hover {
+  background-color: rgba(255, 122, 112, 0.12);
+}
+
+.resume-page-sheet {
+  position: relative;
+  background-color: #ffffff;
+  color: #111827;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+}
+
+.resume-page-editable {
+  outline: none;
+  color: #111827;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  caret-color: #111827;
+}
+
+.resume-page-editable:focus {
+  outline: none;
+}
+
+.resume-page-editable p {
+  color: inherit;
+  margin: 0 0 4pt 0;
+}
+
+.resume-page-editable h1,
+.resume-page-editable h2,
+.resume-page-editable h3,
+.resume-page-editable h4 {
+  color: inherit;
+}
+
+.resume-page-editable ul,
+.resume-page-editable ol {
+  margin: 2pt 0 4pt 0;
+  padding-left: 16pt;
+}
+
+.resume-page-editable li {
+  margin: 1.5pt 0;
+}
+
+.resume-page-editable hr {
+  border: none;
+  border-top: 0.75pt solid #9ca3af;
+  margin: 6pt 0;
+}
+
+.resume-page-editable table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.resume-page-editable td,
+.resume-page-editable th {
+  padding: 0;
+}
+
+.resume-page-editable a {
+  color: #1e3a8a;
+  text-decoration: underline;
+}
+
+.resume-overflow-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed rgba(230, 140, 40, 0.75);
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+
+.resume-overflow-guide span {
+  transform: translateY(-50%);
+  background-color: #fef3c7;
+  color: #92400e;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #f59e0b;
+}
+
+.resume-add-page-footer {
+  padding-top: 4px;
+}
+
+.resume-add-page-btn {
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.resume-add-page-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  .resume-toolbar {
+    position: static;
+  }
+
+  .resume-title-input {
+    width: 100%;
+  }
+}
+
+/* Print / browser Save as PDF */
+@media print {
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body,
+  .app-shell,
+  .page-container,
+  .page-container-wide,
+  .resume-canvas {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    max-width: none !important;
+    gap: 0 !important;
+  }
+
+  .navbar,
+  .resume-editor-topbar,
+  .resume-toolbar,
+  .resume-toast,
+  .resume-page-meta,
+  .resume-overflow-guide,
+  .resume-add-page-footer {
+    display: none !important;
+  }
+
+  .resume-page-wrapper {
+    display: block !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .resume-page-wrapper:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .resume-page-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
   }
 }

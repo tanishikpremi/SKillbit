@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 
 function ForgotPassword({ onBackToLogin }) {
   const [email, setEmail] = useState("");
@@ -14,13 +14,12 @@ function ForgotPassword({ onBackToLogin }) {
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/forgot-password", { email });
+      const res = await api.post("/auth/forgot-password", {
+        email: email.trim(),
+      });
       setMessage(res.data.message);
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string" ? detail : "Something went wrong."
-      );
+      setError(getApiErrorMessage(err, "Something went wrong."));
     } finally {
       setLoading(false);
     }
@@ -33,7 +32,7 @@ function ForgotPassword({ onBackToLogin }) {
         <p>Enter your email to receive a reset link</p>
 
         {error && <p className="auth-error">{error}</p>}
-        {message && <p>{message}</p>}
+        {message && <p className="status-msg">{message}</p>}
 
         <input
           type="email"

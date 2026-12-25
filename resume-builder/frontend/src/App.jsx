@@ -8,7 +8,7 @@ import Profile from "./Profile";
 import ResumeBuilder from "./ResumeBuilder";
 import SkillGap from "./SkillGap";
 import { Button } from "./components";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 import "./App.css";
 
 function getInitialRoute() {
@@ -47,15 +47,20 @@ function App() {
     if (!token) {
       setUser(null);
       setCheckingAuth(false);
-      return;
+      return { ok: false, error: "Authentication token is missing." };
     }
 
     try {
       const res = await api.get("/auth/me");
       setUser(res.data);
-    } catch {
+      return { ok: true };
+    } catch (err) {
       localStorage.removeItem("token");
       setUser(null);
+      return {
+        ok: false,
+        error: getApiErrorMessage(err, "Could not load your account."),
+      };
     } finally {
       setCheckingAuth(false);
     }
@@ -133,7 +138,7 @@ function App() {
           </div>
         </nav>
 
-        <main className="page-container">
+        <main className={`page-container ${activeTab === "resume" ? "page-container-wide" : ""}`}>
           {activeTab === "profile" && <Profile />}
           {activeTab === "resume" && <ResumeBuilder />}
           {activeTab === "skill-gap" && <SkillGap />}

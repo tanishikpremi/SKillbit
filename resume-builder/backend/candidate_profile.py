@@ -21,6 +21,7 @@ router = APIRouter(prefix="/profile", tags=["Candidate Profile"])
 
 
 class PersonalDetailsRequest(BaseModel):
+    full_name: Optional[str] = None
     headline: Optional[str] = None
     summary: Optional[str] = None
     phone: Optional[str] = None
@@ -186,6 +187,9 @@ def update_personal_details(
         db.add(profile)
         db.commit()
         db.refresh(profile)
+
+    if body.full_name is not None and body.full_name.strip():
+        current_user.full_name = body.full_name.strip()
 
     profile.headline = body.headline
     profile.summary = body.summary
@@ -477,11 +481,14 @@ def add_skill(
         skill = Skill(
             name=skill_name,
             normalized_name=normalized_name,
-            category=body.category,
+            category=body.category.strip() if body.category else None,
         )
         db.add(skill)
         db.commit()
         db.refresh(skill)
+    elif not skill.category and body.category and body.category.strip():
+        skill.category = body.category.strip()
+        db.commit()
 
     existing_link = (
         db.query(ProfileSkill)

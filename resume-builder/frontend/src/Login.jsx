@@ -1,6 +1,5 @@
-
 import { useState } from "react";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 
 function Login({ onSwitch, onForgotPassword, onLoginSuccess }) {
   const [email, setEmail] = useState("");
@@ -18,21 +17,26 @@ function Login({ onSwitch, onForgotPassword, onLoginSuccess }) {
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/login", { email, password });
+      const res = await api.post("/auth/login", {
+        email: email.trim(),
+        password,
+      });
       localStorage.setItem("token", res.data.access_token);
       if (onLoginSuccess) {
-        onLoginSuccess();
+        const result = await onLoginSuccess();
+        if (result && !result.ok) {
+          setError(
+            result.error || "Login succeeded, but could not load your account."
+          );
+        }
       }
     } catch (err) {
       const status = err.response?.status;
-      const detail = err.response?.data?.detail;
       if (status === 403) {
         setNeedsVerification(true);
       }
       setError(
-        typeof detail === "string"
-          ? detail
-          : "Login failed. Please check your credentials."
+        getApiErrorMessage(err, "Login failed. Please check your credentials.")
       );
     } finally {
       setLoading(false);
@@ -42,11 +46,21 @@ function Login({ onSwitch, onForgotPassword, onLoginSuccess }) {
   async function handleResendVerification() {
     setError("");
     setInfo("");
+    setLoading(true);
     try {
-      const res = await api.post("/auth/resend-verification", { email });
+      const res = await api.post("/auth/resend-verification", {
+        email: email.trim(),
+      });
       setInfo(res.data.message);
-    } catch {
-      setError("Could not resend verification email. Please try again.");
+    } catch (err) {
+      setError(
+        getApiErrorMessage(
+          err,
+          "Could not resend verification email. Please try again."
+        )
+      );
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -57,7 +71,7 @@ function Login({ onSwitch, onForgotPassword, onLoginSuccess }) {
         <p>Login to your account</p>
 
         {error && <p className="auth-error">{error}</p>}
-        {info && <p>{info}</p>}
+        {info && <p className="status-msg">{info}</p>}
 
         <input
           type="email"
@@ -80,7 +94,11 @@ function Login({ onSwitch, onForgotPassword, onLoginSuccess }) {
         </button>
 
         {needsVerification && (
-          <button type="button" onClick={handleResendVerification}>
+          <button
+            type="button"
+            onClick={handleResendVerification}
+            disabled={loading}
+          >
             Resend Verification Email
           </button>
         )}

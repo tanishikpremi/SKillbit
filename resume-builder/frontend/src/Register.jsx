@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api from "./api";
+import api, { getApiErrorMessage } from "./api";
 
 function Register({ onSwitch }) {
   const [step, setStep] = useState("form"); // "form" | "otp" | "done"
@@ -7,6 +7,7 @@ function Register({ onSwitch }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
+  const [emailMode, setEmailMode] = useState("smtp");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,23 +16,27 @@ function Register({ onSwitch }) {
     e.preventDefault();
     setError("");
     setMessage("");
+
+    const trimmedName = fullName.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName) {
+      setError("Full name is required.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const res = await api.post("/auth/register", {
-        full_name: fullName,
-        email,
+        full_name: trimmedName,
+        email: trimmedEmail,
         password,
       });
+      setEmailMode(res.data.email_mode || "smtp");
       setMessage(res.data.message);
       setStep("otp");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string"
-          ? detail
-          : "Could not send OTP. Please try again."
-      );
+      setError(getApiErrorMessage(err, "Could not send OTP. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -45,16 +50,13 @@ function Register({ onSwitch }) {
 
     try {
       const res = await api.post("/auth/verify-registration-otp", {
-        email,
-        otp,
+        email: email.trim(),
+        otp: otp.trim(),
       });
       setMessage(res.data.message);
       setStep("done");
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string" ? detail : "OTP verification failed."
-      );
+      setError(getApiErrorMessage(err, "OTP verification failed."));
     } finally {
       setLoading(false);
     }
@@ -66,13 +68,11 @@ function Register({ onSwitch }) {
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/resend-otp", { email });
+      const res = await api.post("/auth/resend-otp", { email: email.trim() });
+      setEmailMode(res.data.email_mode || emailMode);
       setMessage(res.data.message);
     } catch (err) {
-      const detail = err.response?.data?.detail;
-      setError(
-        typeof detail === "string" ? detail : "Could not resend OTP."
-      );
+      setError(getApiErrorMessage(err, "Could not resend OTP."));
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ function Register({ onSwitch }) {
       <div className="auth-container">
         <div className="auth-card">
           <h2>Account Created</h2>
-          <p>{message}</p>
+          <p className="status-msg">{message}</p>
           <button onClick={onSwitch}>Go to Login</button>
         </div>
       </div>
@@ -95,16 +95,24 @@ function Register({ onSwitch }) {
       <div className="auth-container">
         <form className="auth-card" onSubmit={handleVerifyOtp}>
           <h2>Verify Your Email</h2>
-          <p>Enter the 6-digit OTP sent to {email}</p>
+          <p>
+            {emailMode === "console"
+              ? `Enter the 6-digit OTP printed in the backend console for ${email.trim()}`
+              : `Enter the 6-digit OTP sent to ${email.trim()}`}
+          </p>
 
           {error && <p className="auth-error">{error}</p>}
-          {message && <p>{message}</p>}
+          {message && <p className="status-msg">{message}</p>}
 
           <input
             type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
             placeholder="6-digit OTP"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(e) =>
+              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
             maxLength={6}
             required
           />
@@ -119,7 +127,15 @@ function Register({ onSwitch }) {
 
           <p>
             Wrong email?{" "}
-            <span onClick={() => setStep("form")}>Go back</span>
+            <span
+              onClick={() => {
+                setError("");
+                setMessage("");
+                setStep("form");
+              }}
+            >
+              Go back
+            </span>
           </p>
         </form>
       </div>
