@@ -1,0 +1,92 @@
+{
+  "Docker": {
+    "project": "Containerize and deploy a FastAPI application with Docker Compose and PostgreSQL.",
+    "resource": "Docker Getting Started Guide (https://docs.docker.com/get-started/)",
+    "resume_tip": "Highlight multi-stage builds, image size reduction, or how you deployed containers."
+  },
+  "Kubernetes": {
+    "project": "Deploy your containerized backend on local Minikube or Kind with health checks and autoscaling.",
+    "resource": "Kubernetes Official Tutorials (https://kubernetes.io/docs/tutorials/)",
+    "resume_tip": "Mention pods, services, deployments, or rolling updates you configured."
+  },
+  "AWS": {
+    "project": "Deploy a containerized API on AWS EC2 or ECS with RDS PostgreSQL and S3 file storage.",
+    "resource": "AWS Cloud Practitioner Essentials (https://skillbuilder.aws)",
+    "resume_tip": "Name the exact AWS services used (EC2, S3, RDS, IAM, Lambda) and uptime or cost impact."
+  },
+  "Azure": {
+    "project": "Host a FastAPI backend on Azure App Service connected to Azure Database for PostgreSQL.",
+    "resource": "Microsoft Learn Azure Fundamentals (https://learn.microsoft.com/en-us/training/azure/)",
+    "resume_tip": "List the specific Azure services and any deployment automation you set up."
+  },
+  "Google Cloud": {
+    "project": "Deploy a Dockerized API to Cloud Run backed by Cloud SQL.",
+    "resource": "Google Cloud Skills Boost (https://www.cloudskillsboost.google/)",
+    "resume_tip": "Include Cloud Run/GKE/BigQuery services and measurable latency or scaling improvements."
+  },
+  "CI/CD": {
+    "project": "Add a GitHub Actions workflow that runs pytest, builds a Docker image, and checks frontend build on every push.",
+    "resource": "GitHub Actions Documentation (https://docs.github.com/en/actions)",
+    "resume_tip": "Quantify how automation reduced manual deployment steps or caught bugs before release."
+  },
+  "GitHub Actions": {
+    "project": "Create an automated test-and-build pipeline in .github/workflows for a full-stack repo.",
+    "resource": "GitHub Actions Quickstart (https://docs.github.com/en/actions/quickstart)",
+    "resume_tip": "Mention automated linting, test suites, and container build/push pipelines."
+  },
+  "Redis": {
+    "project": "Add Redis caching for frequently queried API endpoints and measure response-time improvement.",
+    "resource": "Redis University Free Courses (https://redis.io/learn/)",
+    "resume_tip": "Show before/after latency or cache hit-rate improvements."
+  },
+  "PostgreSQL": {
+    "project": "Design a normalized relational schema with indexes and optimize a slow join query using EXPLAIN ANALYZE.",
+    "resource": "PostgreSQL Tutorial (https://www.postgresqltutorial.com/)",
+    "resume_tip": "Highlight schema design, indexing, migrations, and query performance gains."
+  },
+  "React": {
+    "project": "Build a responsive dashboard connected to a REST API with clean state management and form validation.",
+    "resource": "React Official Docs (https://react.dev/learn)",
+    "resume_tip": "Describe interactive workflows, state handling, and user-facing performance improvements."
+  },
+  "TypeScript": {
+    "project": "Migrate a small React + Vite frontend to TypeScript with typed API responses.",
+    "resource": "TypeScript Handbook (https://www.typescriptlang.org/docs/handbook/intro.html)",
+    "resume_tip": "Mention stronger type safety and fewer runtime bugs in frontend or Node.js code."
+  },
+  "FastAPI": {
+    "project": "Build a JWT-authenticated REST API with FastAPI, SQLAlchemy, and automatic OpenAPI docs.",
+    "resource": "FastAPI Official Tutorial (https://fastapi.tiangolo.com/tutorial/)",
+    "resume_tip": "Include endpoint counts, auth flows, validation, and API response latency metrics."
+  },
+  "Machine Learning": {
+    "project": "Train and evaluate a scikit-learn classification model with cross-validation and serve predictions via FastAPI.",
+    "resource": "Scikit-learn User Guide (https://scikit-learn.org/stable/user_guide.html)",
+    "resume_tip": "State dataset size, evaluation metric (F1, ROC-AUC, accuracy), and model deployment method."
+  },
+  "NLP": {
+    "project": "Build a skill-extraction and semantic-matching pipeline using spaCy PhraseMatcher and Sentence Transformers.",
+    "resource": "spaCy 101 Course (https://course.spacy.io/)",
+    "resume_tip": "Specify NLP techniques (tokenization, PhraseMatcher, embeddings, cosine similarity) and results."
+  },
+  "Pytest": {
+    "project": "Write unit and API integration tests for all core endpoints using pytest and FastAPI TestClient.",
+    "resource": "pytest Documentation (https://docs.pytest.org/en/stable/)",
+    "resume_tip": "Mention test coverage percentage and bugs prevented by automated testing."
+  },
+  "GraphQL": {
+    "project": "Expose a typed GraphQL query/mutation endpoint alongside an existing SQLAlchemy model.",
+    "resource": "GraphQL Official Learn Guide (https://graphql.org/learn/)",
+    "resume_tip": "Describe schema design and how GraphQL reduced over-fetching."
+  },
+  "Microservices": {
+    "project": "Split a monolith feature into two independent Dockerized services communicating over REST.",
+    "resource": "Microservices.io Patterns (https://microservices.io/patterns/)",
+    "resume_tip": "Explain service boundaries, API contracts, and reliability trade-offs."
+  },
+  "Terraform": {
+    "project": "Write a Terraform config to provision a cloud database, storage bucket, and networking rules.",
+    "resource": "HashiCorp Terraform Tutorials (https://developer.hashicorp.com/terraform/tutorials)",
+    "resume_tip": "Highlight repeatable infrastructure provisioning across dev/staging/prod environments."
+  }
+}
