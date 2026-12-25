@@ -1,6 +1,9 @@
 import os
 import smtplib
 from email.message import EmailMessage
+from dotenv import load_dotenv
+
+load_dotenv(override=True)
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
@@ -16,8 +19,10 @@ def send_email(to_email: str, subject: str, body: str) -> None:
     if (
         not SMTP_USER
         or not SMTP_PASSWORD
-        or SMTP_PASSWORD == "your_brevo_smtp_key"
-        or SMTP_USER == "your_email@gmail.com"
+        or not SMTP_FROM_EMAIL
+        or "your_" in SMTP_USER.lower()
+        or "your_" in SMTP_PASSWORD.lower()
+        or "your_" in SMTP_FROM_EMAIL.lower()
     ):
         print("\n========== DEV EMAIL (SMTP not configured) ==========")
         print(f"To: {to_email}")
@@ -32,10 +37,13 @@ def send_email(to_email: str, subject: str, body: str) -> None:
     msg["To"] = to_email
     msg.set_content(body)
 
-    with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as server:
-        server.starttls()
-        server.login(SMTP_USER, SMTP_PASSWORD)
-        server.send_message(msg)
+    try:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=10) as server:
+            server.starttls()
+            server.login(SMTP_USER, SMTP_PASSWORD)
+            server.send_message(msg)
+    except Exception as err:
+        print(f"\n[SMTP ERROR] Failed to send email to {to_email}: {err}\n")
 
 
 def send_verification_email(to_email: str, token: str) -> None:

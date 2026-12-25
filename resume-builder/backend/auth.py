@@ -123,6 +123,9 @@ def register(
         )
 
     now = datetime.now(timezone.utc)
+    # Remove expired abandoned signups so the table stays clean
+    db.query(PendingRegistration).filter(PendingRegistration.expires_at < now).delete()
+
     pending = (
         db.query(PendingRegistration)
         .filter(PendingRegistration.email == normalized_email)
@@ -296,7 +299,11 @@ def verify_email(token: str, db: Session = Depends(get_db)):
 
 
 @router.post("/resend-verification")
-def resend_verification(data: EmailRequest, db: Session = Depends(get_db)):
+def resend_verification(
+    data: EmailRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     normalized_email = data.email.strip().lower()
     user = db.query(User).filter(User.email == normalized_email).first()
 
@@ -305,7 +312,7 @@ def resend_verification(data: EmailRequest, db: Session = Depends(get_db)):
         user.verification_token = hash_token(raw_token)
         user.verification_token_expires_at = datetime.now(timezone.utc) + timedelta(hours=24)
         db.commit()
-        send_verification_email(user.email, raw_token)
+        background_tasks.add_task(send_verification_email, user.email, raw_token)
 
     return {"message": "If that account exists and is unverified, a verification email has been sent."}
 
@@ -320,11 +327,18 @@ def forgot_password(
     user = db.query(User).filter(User.email == normalized_email).first()
 
     if user:
-        raw_token = secrets.token_urlsafe(32)
-        user.reset_token = hash_token(raw_token)
-        user.reset_token_expires_at = datetime.now(timezone.utc) + timedelta(minutes=30)
-        db.commit()
-        background_tasks.add_task(send_reset_password_email, user.email, raw_token)
+        now = datetime.now(timezone.utc)
+        # Skip duplicate send if a reset link was issued less than 60 seconds ago
+        recently_sent = (
+            user.reset_token_expires_at is not None
+            and (user.reset_token_expires_at - now).total_seconds() > (30 * 60 - 60)
+        )
+        if not recently_sent:
+            raw_token = secrets.token_urlsafe(32)
+            user.reset_token = hash_token(raw_token)
+            user.reset_token_expires_at = now + timedelta(minutes=30)
+            db.commit()
+            background_tasks.add_task(send_reset_password_email, user.email, raw_token)
 
     return {"message": "If that email exists, a password reset link has been sent."}
 
@@ -364,6 +378,12 @@ def authenticate_and_create_token(email: str, password: str, db: Session) -> dic
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"}
+        )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Account is inactive."
         )
 
     if not user.is_verified:
@@ -427,7 +447,7 @@ def get_current_user(
 
     user = db.query(User).filter(User.id == user_id).first()
 
-    if user is None:
+    if user is None or not user.is_active:
         raise credentials_exception
 
     return user
